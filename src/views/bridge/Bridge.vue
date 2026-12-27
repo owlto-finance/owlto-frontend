@@ -177,6 +177,20 @@
         <img src="@/assets/newImg/error.png" alt="error">
         <span>{{ verifyText }}</span>
       </div>
+      <details
+        v-if="isVerify && verifyText === 'Insufficient Balance' && !isSend && !textLoading && ethFunding"
+        :key="ethFunding.name"
+        class="eth-funding"
+      >
+        <summary>Get ETH on {{ ethFunding.name }} via Bitpont</summary>
+        <p>Bitpont opens in a new tab and may charge fees. Verify the receiving wallet, then return and reload to check your balance and quote.</p>
+        <a :href="ethFunding.swap" target="_blank" rel="noopener noreferrer">
+          Swap USDC for ETH on {{ ethFunding.name }}
+        </a>
+        <a :href="ethFunding.bridge" target="_blank" rel="noopener noreferrer">
+          Bridge USDC from Solana to ETH on {{ ethFunding.name }}
+        </a>
+      </details>
       <div class="send_bth">
         
         <button
@@ -406,6 +420,7 @@ import { wagmiConfig } from "@/wagmi";
 import { map } from "@/common/map"
 import HomeBanner from "@/components/homeBanner/index.vue";
 import Countdown from "./child/countdown.vue"
+import { useEthFunding } from "./useEthFunding";
 const store = useStore();
 const { useTokenStore, useUserStore, useWalletStore, useStarkNetStore } = store;
 const otherStore = useOtherStore();
@@ -1095,7 +1110,17 @@ const fn = (toChainid, amount) => {
 }
 
 
+const { ethFunding, beginFundingCheck } = useEthFunding(() => ({
+  wallet: walletStore.isWallet && userStore.owltoFinanceUserId,
+  testnet: chainStore.isTentnet,
+  chainId: currentFromChain.data.chainId,
+  destination: currentToChain.data.chainId,
+  token: currentToken.value.text,
+  amount: fromNum.value,
+}));
+
 const withHoldFee = async () => {
+  const checkFunding = beginFundingCheck();
   try {
     const params = {
       token: currentToken.value.text,
@@ -1215,6 +1240,7 @@ const withHoldFee = async () => {
     starkNetStore.tokenName = token_name
     starkNetStore.tokenDecimal = token_decimal
 
+    checkFunding(lpInfo);
     return gasFee;
   } catch (e) {
     console.log(e);
@@ -1898,6 +1924,21 @@ max-width: 124px;
           margin: auto auto;
         }
       }
+    }
+  }
+
+  .eth-funding {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+
+    summary { cursor: pointer; }
+    p { margin: 8px 0; }
+    a {
+      display: block;
+      padding: 5px 0;
+      color: inherit;
+      text-decoration: underline;
     }
   }
 
