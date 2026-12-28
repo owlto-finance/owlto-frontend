@@ -9,15 +9,29 @@ const networks = new Map([
   [10, "Optimism"],
 ]);
 
+// Accept decimal strings as well as numbers. Number(true) would match Ethereum.
+function matchesInteger(value, expected) {
+  return value === expected || value === String(expected);
+}
+
+function isExactWei(value) {
+  // A rounded JSON number cannot establish a one-wei shortfall.
+  if (typeof value === "number") return Number.isSafeInteger(value) && value >= 0;
+  return typeof value === "string" && /^(?:[0-9]+|0x[0-9a-f]+)$/i.test(value);
+}
+
 function fundingOptions(source, quote) {
   const name = networks.get(source.chainId);
   if (!name || !source.wallet || source.testnet || source.token !== "ETH") return;
   if (
-    Number(quote.from_chainid) !== source.chainId ||
-    Number(quote.to_chainid) !== source.destination ||
+    !quote ||
+    !Number.isSafeInteger(source.destination) ||
+    !matchesInteger(quote.from_chainid, source.chainId) ||
+    !matchesInteger(quote.to_chainid, source.destination) ||
     quote.token_name !== "ETH" ||
     quote.from_token_address !== nativeAddress ||
-    Number(quote.token_decimal) !== 18
+    !matchesInteger(quote.token_decimal, 18) ||
+    !isExactWei(quote.from_balance)
   ) return;
 
   // A shortage caused only by the fee reserve does not imply a token shortfall.

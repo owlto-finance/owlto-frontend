@@ -51,6 +51,45 @@ test("do not offer funding for enough ETH, invalid balances, tokens or routes", 
   }
 });
 
+test("malformed route fields cannot match by numeric coercion or interrupt a fee check", () => {
+  const { beginFundingCheck, ethFunding } = setup();
+  for (const change of [
+    { from_chainid: [8453] },
+    { to_chainid: true },
+    { token_decimal: [18] },
+    { to_chainid: { toString: null } },
+  ]) {
+    beginFundingCheck()({ ...quote, ...change });
+    assert.equal(ethFunding.value, undefined);
+  }
+  beginFundingCheck()(null);
+  assert.equal(ethFunding.value, undefined);
+});
+
+test("an uncertain wei balance cannot prompt funding", () => {
+  for (const from_balance of [
+    ["0"],
+    { toString: null },
+    Number.MAX_SAFE_INTEGER + 1,
+    "1e-500000000",
+  ]) {
+    const { beginFundingCheck, ethFunding } = setup();
+    beginFundingCheck()({ ...quote, from_balance });
+    assert.equal(ethFunding.value, undefined);
+  }
+});
+
+test("decimal route IDs and exact balances still distinguish a one-wei shortfall", () => {
+  const { beginFundingCheck, ethFunding } = setup();
+  const route = { ...quote, from_chainid: "8453", to_chainid: "1", token_decimal: "18" };
+  for (const from_balance of [0, Number.MAX_SAFE_INTEGER, "0x0", quote.from_balance]) {
+    beginFundingCheck()({ ...route, from_balance });
+    assert.equal(ethFunding.value?.name, "Base");
+  }
+  beginFundingCheck()({ ...route, from_balance: "100000000000000000" });
+  assert.equal(ethFunding.value, undefined);
+});
+
 test("clear options if the user changes the selection or disconnects", () => {
   for (const change of [
     { wallet: "second-wallet" }, { wallet: null }, { testnet: true },
