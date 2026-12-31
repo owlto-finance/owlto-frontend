@@ -44,6 +44,7 @@ function fundingOptions(source, quote) {
     name,
     swap: `https://www.bitpont.com/swap/${network}/usdc/eth/`,
     bridge: `https://www.bitpont.com/bridge/solana/usdc/${network}/eth/`,
+    bnbBridge: `https://www.bitpont.com/bridge/evm-56/usdc/${network}/eth/`,
   };
 }
 

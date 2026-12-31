@@ -31,6 +31,7 @@ test("a one-wei shortfall offers only public, source-specific links", () => {
     name: "Base",
     swap: "https://www.bitpont.com/swap/base/usdc/eth/",
     bridge: "https://www.bitpont.com/bridge/solana/usdc/base/eth/",
+    bnbBridge: "https://www.bitpont.com/bridge/evm-56/usdc/base/eth/",
   });
 });
 

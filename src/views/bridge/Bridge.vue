@@ -190,6 +190,9 @@
         <a :href="ethFunding.bridge" target="_blank" rel="noopener noreferrer">
           Bridge USDC from Solana to ETH on {{ ethFunding.name }}
         </a>
+        <a :href="ethFunding.bnbBridge" target="_blank" rel="noopener noreferrer">
+          Bridge Binance-Peg USDC from BNB Smart Chain to ETH on {{ ethFunding.name }}
+        </a>
       </details>
       <div class="send_bth">
         
